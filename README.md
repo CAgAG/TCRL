@@ -5,21 +5,34 @@ The implementation for the paper **Temporal-Consistent Representation Learning f
 ## Repository Structure
 
 ```text
-TCRL_code/
-  code/
-    train.py
-    inference.py
-    process_data.py
-    option.py
-    datasets.py
-    utils.py
-    model/
-    modules/
-  dataset/
-  saved_checkpoints/
-  train_log/
-  requirements.txt
-  README.md
+TCRL/
+├── code/                         # Source code
+│   ├── train.py                  # Training and validation
+│   ├── inference.py              # Checkpoint loading and inference
+│   ├── process_data.py           # Random-walk training subsampling
+│   ├── option.py                 # Dataset settings and arguments
+│   ├── datasets.py               # Data loading and batch collation
+│   ├── utils.py                  # Temporal neighbors and logging
+│   ├── model/
+│   │   ├── wllm.py               # TCRL model
+│   │   ├── llm_wb.py             # Language-model branch
+│   │   ├── llm_prompt.py         # Task and dataset prompts
+│   │   ├── cross_attention.py    # Feature-to-token cross-attention
+│   │   ├── Qwen_simpled2.py      # Qwen3 attention core
+│   │   ├── group_loss.py         # Consistency losses
+│   │   ├── history_memory.py     # Historical node buffer
+│   │   └── memory_net.py         # Global node memory
+│   └── modules/
+│       ├── embedding_module.py   # Temporal graph encoder
+│       ├── temporal_attention.py # Graph attention layer
+│       ├── time_encoding.py      # Time encoding
+│       └── utils.py              # Feature and prediction layers
+├── dataset/                      # Datasets and processed training data
+├── saved_checkpoints/            # Trained weights and Qwen3 backbone
+├── train_log/                    # Created during training
+├── results/                      # Created during inference
+├── requirements.txt              # Dependencies
+└── README.md
 ```
 
 ## Installation
