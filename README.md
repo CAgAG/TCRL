@@ -34,7 +34,7 @@ The pinned versions reflect our local test environment, not mandatory requiremen
 
 Place datasets in `dataset/`, trained checkpoints in `saved_checkpoints/`, and the [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) model and tokenizer in `saved_checkpoints/LLM/Qwen3-0_6B/`.
 
-We use six public CTDG datasets. The datasets, the preprocessed training splits and the Qwen3-0.6B backbone are shipped as one archive, because their combined size is far beyond what git can hold. Download it and extract it at the repository root so that `data/` and `saved_checkpoints/` are filled in:
+We use six public CTDG datasets. The datasets, the preprocessed training splits and the Qwen3-0.6B backbone are shipped as one archive, because their combined size is far beyond what git can hold. Download it and extract it at the repository root so that `dataset/` and `saved_checkpoints/` are filled in:
 
 > [Baidu Netdisk link](https://pan.baidu.com/s/1C8lhbGGRAQu7scmjbnl0Hw?pwd=3yp5)
 
