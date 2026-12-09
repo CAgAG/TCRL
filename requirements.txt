@@ -1,0 +1,13 @@
+--extra-index-url https://download.pytorch.org/whl/cu118
+--find-links https://data.pyg.org/whl/torch-2.6.0+cu118.html
+torch==2.6.0+cu118
+torch-scatter==2.1.2+pt26cu118
+transformers==5.2.0
+numpy==1.26.4
+pandas==1.5.3
+scikit-learn==1.6.1
+tqdm==4.65.0
+safetensors==0.7.0
+tokenizers==0.22.2
+huggingface-hub==1.26.0
+pytest==7.4.3
