@@ -12,7 +12,7 @@ from datasets import Collate, DygDataset
 from inference import compute_metrics, evaluate
 from model.group_loss import ClusteringConsistencyLoss, GraphConsistencyLoss
 from model.wllm import TCRL
-from option import LA_TH, LB_TH, ROOT, TRAINING, make_config, runtime_arguments
+from option import LA_TH, LB_TH, ROOT, make_config, runtime_arguments
 from utils import logger_config, set_seed
 
 
@@ -32,9 +32,9 @@ def main():
     parser.add_argument("--mode", default="tcrl")
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--learning_rate", type=float, default=0.001)
-    parser.add_argument("--lr_step", type=int)
-    parser.add_argument("--lr_gamma", type=float)
-    parser.add_argument("--save_auc", type=float)
+    parser.add_argument("--lr_step", type=int, default=20)
+    parser.add_argument("--lr_gamma", type=float, default=0.005)
+    parser.add_argument("--save_auc", type=float, default=0.46)
     parser.add_argument("--la_th", type=float, default=LA_TH)
     parser.add_argument("--lb_th", type=float, default=LB_TH)
     parser.add_argument("--loss_smooth", type=float, default=0.3)
@@ -47,11 +47,7 @@ def main():
         parser.error("Epochs, threads, and LLM micro-batch size must be positive")
     if args.max_batches is not None and args.max_batches < 1:
         parser.error("--max_batches must be positive")
-    defaults = TRAINING[args.dataset]
-    lr_step = defaults["lr_step"] if args.lr_step is None else args.lr_step
-    lr_gamma = defaults["lr_gamma"] if args.lr_gamma is None else args.lr_gamma
-    save_auc = defaults["save_auc"] if args.save_auc is None else args.save_auc
-    if lr_step < 1 or not 0 < lr_gamma < 1:
+    if args.lr_step < 1 or not 0 < args.lr_gamma < 1:
         parser.error("--lr_step must be positive and --lr_gamma must be between zero and one")
     torch.set_num_threads(args.threads)
     set_seed(args.seed)
@@ -79,10 +75,10 @@ def main():
     name = f"{args.mode}_{args.dataset}" + ("_smoke" if args.max_batches else "")
     logger = logger_config(ROOT / "train_log" / f"{name}-{stamp}.log", name)
     logger.info(vars(config))
-    logger.info("lr_step=%s lr_gamma=%s save_auc=%s la_th=%s lb_th=%s", lr_step, lr_gamma, save_auc, args.la_th, args.lb_th)
+    logger.info("lr_step=%s lr_gamma=%s save_auc=%s la_th=%s lb_th=%s", args.lr_step, args.lr_gamma, args.save_auc, args.la_th, args.lb_th)
     model = TCRL(config).to(args.device)
     optimizer = torch.optim.AdamW((parameter for parameter in model.parameters() if parameter.requires_grad), lr=args.learning_rate)
-    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=lr_step, gamma=lr_gamma)
+    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=args.lr_step, gamma=args.lr_gamma)
     clustering_loss, graph_loss = ClusteringConsistencyLoss(), GraphConsistencyLoss()
     directory = ROOT / "saved_checkpoints"
     directory.mkdir(parents=True, exist_ok=True)
@@ -131,15 +127,15 @@ def main():
         )
         logger.info("validation=%s", validation)
         logger.info("test=%s", testing)
-        if epoch < lr_step and val_auc >= save_auc and step_flag:
+        if epoch < args.lr_step and val_auc >= args.save_auc and step_flag:
             if np.mean(clusterings) >= args.la_th and np.mean(graphs) <= args.lb_th:
-                for _ in range(lr_step - epoch + 1):
+                for _ in range(args.lr_step - epoch + 1):
                     scheduler.step()
                 step_flag = False
                 logger.info("learning rate dropped at epoch=%s lr=%s", epoch + 1, optimizer.param_groups[0]["lr"])
         max_val, max_test, max_test_pr = max(max_val, val_auc), max(max_test, test_auc), max(max_test_pr, test_pr)
-        if 10 <= epoch < 13 and test_auc < save_auc:
-            logger.info("training stopped at epoch=%s test_auc=%s below save_auc=%s", epoch + 1, test_auc, save_auc)
+        if 10 <= epoch < 13 and test_auc < args.save_auc:
+            logger.info("training stopped at epoch=%s test_auc=%s below save_auc=%s", epoch + 1, test_auc, args.save_auc)
             break
     logger.info("last validation=%s test=%s", last_val, last_test)
     logger.info("best validation epoch=%s validation=%s test=%s", best[0], best[1], best[2])

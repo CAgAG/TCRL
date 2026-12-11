@@ -40,14 +40,7 @@ RUNS = {
 }
 
 
-TRAINING = {
-    "wikipedia": {"save_auc": 0.90, "lr_step": 7, "lr_gamma": 0.005},
-    "reddit": {"save_auc": 0.728, "lr_step": 5, "lr_gamma": 0.005},
-    "bitcoinotc": {"save_auc": 0.78, "lr_step": 7, "lr_gamma": 0.03},
-    "mooc": {"save_auc": 0.78, "lr_step": 7, "lr_gamma": 0.03},
-    "amazon": {"save_auc": 0.58, "lr_step": 7, "lr_gamma": 0.005},
-    "bitcoinalpha": {"save_auc": 0.77, "lr_step": 7, "lr_gamma": 0.005},
-}
+# Dual Consistency
 LA_TH = 1.38
 LB_TH = 0.1462
 
