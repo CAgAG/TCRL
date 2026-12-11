@@ -186,16 +186,16 @@ def main():
     parser = runtime_arguments(argparse.ArgumentParser(description="Restore TCRL checkpoints and evaluate the test split"))
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--checkpoint", type=Path)
-    parser.add_argument("--split-policy", choices=("original", "temporal"), help="Inherit checkpoint settings; original for legacy checkpoints")
-    parser.add_argument("--max-batches", type=int)
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "results")
+    parser.add_argument("--split_policy", choices=("original", "temporal"), help="Inherit checkpoint settings; original for legacy checkpoints")
+    parser.add_argument("--max_batches", type=int)
+    parser.add_argument("--output_dir", type=Path, default=ROOT / "results")
     args = parser.parse_args()
     if args.all and args.checkpoint:
         parser.error("--checkpoint requires a single --dataset")
     if args.threads < 1 or args.llm_micro_batch_size < 1 or args.num_workers < 0:
         parser.error("Threads and micro-batch size must be positive; workers must be nonnegative")
     if args.max_batches is not None and args.max_batches < 1:
-        parser.error("--max-batches must be positive")
+        parser.error("--max_batches must be positive")
     torch.set_num_threads(args.threads)
     for name in DATASETS if args.all else [args.dataset]:
         run(args, name)

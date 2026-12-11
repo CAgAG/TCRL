@@ -49,7 +49,7 @@ class DygDataset(Dataset):
             else:
                 warnings.warn(
                     "Original split on unordered data is not a valid temporal holdout; "
-                    "use --split-policy temporal for timestamp-based evaluation.",
+                    "use --split_policy temporal for timestamp-based evaluation.",
                     stacklevel=2,
                 )
         if not frame.label.isin([0, 1]).all():

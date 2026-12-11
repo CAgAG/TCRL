@@ -40,6 +40,18 @@ RUNS = {
 }
 
 
+TRAINING = {
+    "wikipedia": {"save_auc": 0.90, "lr_step": 7, "lr_gamma": 0.005},
+    "reddit": {"save_auc": 0.728, "lr_step": 5, "lr_gamma": 0.005},
+    "bitcoinotc": {"save_auc": 0.78, "lr_step": 7, "lr_gamma": 0.03},
+    "mooc": {"save_auc": 0.78, "lr_step": 7, "lr_gamma": 0.03},
+    "amazon": {"save_auc": 0.58, "lr_step": 7, "lr_gamma": 0.005},
+    "bitcoinalpha": {"save_auc": 0.77, "lr_step": 7, "lr_gamma": 0.005},
+}
+LA_TH = 1.38
+LB_TH = 0.1462
+
+
 def make_config(dataset, device="cpu", **overrides):
     values = {
         "data_set": dataset,
@@ -69,11 +81,11 @@ def make_config(dataset, device="cpu", **overrides):
 
 def runtime_arguments(parser):
     parser.add_argument("--dataset", choices=DATASETS, default="wikipedia")
-    parser.add_argument("--data-dir", type=Path, default=ROOT / "dataset")
-    parser.add_argument("--llm-dir", type=Path, default=ROOT / "saved_checkpoints" / "LLM" / "Qwen3-0_6B")
+    parser.add_argument("--data_dir", type=Path, default=ROOT / "dataset")
+    parser.add_argument("--llm_dir", type=Path, default=ROOT / "saved_checkpoints" / "LLM" / "Qwen3-0_6B")
     parser.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
-    parser.add_argument("--num-workers", type=int, default=0)
+    parser.add_argument("--num_workers", type=int, default=0)
     parser.add_argument("--threads", type=int, default=4)
-    parser.add_argument("--llm-micro-batch-size", type=int, default=16)
+    parser.add_argument("--llm_micro_batch_size", type=int, default=16)
     parser.add_argument("--seed", type=int, default=73)
     return parser
